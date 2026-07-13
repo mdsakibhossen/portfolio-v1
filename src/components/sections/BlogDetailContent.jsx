@@ -75,27 +75,31 @@ export default function BlogDetailContent({ post }) {
           ))}
         </motion.div>
 
-        <motion.div
-          initial="hidden"
-          animate="show"
-          custom={0.4}
-          variants={fadeUp}
-          className="h-72 md:h-96 rounded-2xl bg-surface-alt border border-border mb-10 flex items-center justify-center"
-        >
-          <span className="text-text-secondary text-sm font-mono">
-            Cover Image
-          </span>
-        </motion.div>
+        {post.coverImage && (
+          <motion.div
+            initial="hidden"
+            animate="show"
+            custom={0.4}
+            variants={fadeUp}
+            className="h-72 md:h-96 rounded-2xl overflow-hidden border border-border mb-10"
+          >
+            <img
+              src={post.coverImage}
+              alt={post.title}
+              className="w-full h-full object-cover"
+            />
+          </motion.div>
+        )}
 
-        <motion.p
+        <motion.div
           initial="hidden"
           animate="show"
           custom={0.5}
           variants={fadeUp}
-          className="text-text-secondary text-lg leading-relaxed"
-        >
-          {post.content}
-        </motion.p>
+          className="prose prose-invert max-w-none text-text-secondary text-lg leading-relaxed"
+          dangerouslySetInnerHTML={{ __html: post.content }}
+          suppressHydrationWarning
+        />
       </article>
     </section>
   );

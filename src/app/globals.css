@@ -12,6 +12,8 @@
   --color-error: #ff5470;
 }
 
+@plugin "@tailwindcss/typography";
+
 body {
   background-color: var(--color-bg-base);
   color: var(--color-text-primary);
@@ -24,4 +26,25 @@ h1, h2, h3, h4 {
 
 code, pre {
   font-family: var(--font-mono);
+}
+
+.ProseMirror img {
+  cursor: default;
+}
+.ProseMirror .image-resizer {
+  display: inline-block;
+  position: relative;
+}
+
+
+/* img.Wirisformula {
+  background: #ffffff;
+  border-radius: 4px;
+  padding: 2px 4px;
+  display: inline-block;
+} */
+
+img.Wirisformula {
+  filter: invert(1) hue-rotate(180deg);
+  display: inline-block;
 }

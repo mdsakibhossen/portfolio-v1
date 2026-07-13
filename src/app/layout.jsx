@@ -1,8 +1,7 @@
 import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import LenisProvider from "@/components/layout/LenisProvider";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
+import Script from "next/script";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -33,12 +32,15 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body
         className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+        suppressHydrationWarning
       >
         <LenisProvider>
-          <Navbar />
-          <main>{children}</main>
-          <Footer />
+          <main className="overflow-x-hidden">{children}</main>
         </LenisProvider>
+        <Script
+          src="https://www.wiris.net/demo/plugins/app/WIRISplugins.js?viewer=image"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );

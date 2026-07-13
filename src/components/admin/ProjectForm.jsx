@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useState, useEffect } from "react";
+import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { projectSchema } from "@/lib/validations/projectSchema";
-import { Controller } from "react-hook-form";
+import { slugify } from "@/lib/slugify";
 import ImageUploadField from "./ImageUploadField";
+import { projectCategoryOptions } from "@/lib/categories";
 
 function Field({ label, name, register, error, textarea = false }) {
   const Component = textarea ? "textarea" : "input";
@@ -43,27 +44,38 @@ export default function ProjectForm({ initialData, projectId }) {
   const isEdit = !!projectId;
   const [serverError, setServerError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [slugTouched, setSlugTouched] = useState(isEdit);
 
-const {
-  register,
-  handleSubmit,
-  control,
-  formState: { errors },
-} = useForm({
-  resolver: zodResolver(projectSchema),
-  defaultValues: initialData || {
-    title: "",
-    slug: "",
-    category: "",
-    description: "",
-    fullDescription: "",
-    tags: "",
-    liveUrl: "",
-    sourceUrl: "",
-    coverImage: "",
-    featured: false,
-  },
-});
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    control,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(projectSchema),
+    defaultValues: initialData || {
+      title: "",
+      slug: "",
+      category: "",
+      description: "",
+      fullDescription: "",
+      tags: "",
+      liveUrl: "",
+      sourceUrl: "",
+      coverImage: "",
+      featured: false,
+    },
+  });
+
+  const titleValue = watch("title");
+
+  useEffect(() => {
+    if (!slugTouched) {
+      setValue("slug", slugify(titleValue || ""));
+    }
+  }, [titleValue, slugTouched, setValue]);
 
   const onSubmit = async (data) => {
     setSaving(true);
@@ -108,27 +120,75 @@ const {
         {isEdit ? "Edit Project" : "New Project"}
       </h1>
 
-      <div className="grid sm:grid-cols-2 gap-x-4">
-        <Field
-          label="Title"
-          name="title"
-          register={register}
-          error={errors.title}
+      <Field
+        label="Title"
+        name="title"
+        register={register}
+        error={errors.title}
+      />
+
+      <div className="mb-5">
+        <label className="block text-sm font-medium mb-2">
+          Slug{" "}
+          <span className="text-xs text-text-secondary">
+            (auto-generated, editable)
+          </span>
+        </label>
+        <input
+          {...register("slug")}
+          onChange={(e) => {
+            setSlugTouched(true);
+            setValue("slug", e.target.value);
+          }}
+          className={`w-full px-4 py-3 rounded-xl bg-bg-base border ${
+            errors.slug ? "border-error" : "border-border"
+          } focus:outline-none focus:border-accent transition-colors font-mono text-sm`}
         />
-        <Field
-          label="Slug"
-          name="slug"
-          register={register}
-          error={errors.slug}
-        />
+        <AnimatePresence>
+          {errors.slug && (
+            <motion.p
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="text-xs text-error mt-1.5"
+            >
+              {errors.slug.message}
+            </motion.p>
+          )}
+        </AnimatePresence>
       </div>
 
-      <Field
-        label="Category"
-        name="category"
-        register={register}
-        error={errors.category}
-      />
+      <div className="mb-5">
+        <label className="block text-sm font-medium mb-2">Category</label>
+        <select
+          {...register("category")}
+          defaultValue=""
+          className={`w-full px-4 py-3 rounded-xl bg-bg-base border ${
+            errors.category ? "border-error" : "border-border"
+          } focus:outline-none focus:border-accent transition-colors cursor-pointer`}
+        >
+          <option value="" disabled>
+            Select a category
+          </option>
+          {projectCategoryOptions.map((cat) => (
+            <option key={cat} value={cat}>
+              {cat}
+            </option>
+          ))}
+        </select>
+        <AnimatePresence>
+          {errors.category && (
+            <motion.p
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="text-xs text-error mt-1.5"
+            >
+              {errors.category.message}
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </div>
       <Field
         label="Short Description"
         name="description"

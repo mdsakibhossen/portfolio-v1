@@ -18,7 +18,20 @@ export default function ProjectCard({ project, index }) {
       whileHover={{ y: -8 }}
       className="group relative rounded-2xl bg-surface border border-border overflow-hidden"
     >
-      <div className="h-56 bg-surface-alt flex items-center justify-center relative overflow-hidden">
+      <div className="h-56 bg-surface-alt relative overflow-hidden">
+        {project.coverImage ? (
+          <img
+            src={project.coverImage}
+            alt={project.title}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <span className="text-text-secondary text-sm font-mono">
+              Preview
+            </span>
+          </div>
+        )}
         <motion.div
           className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-500"
           style={{
@@ -26,7 +39,6 @@ export default function ProjectCard({ project, index }) {
               "radial-gradient(circle at center, var(--color-accent), transparent 70%)",
           }}
         />
-        <span className="text-text-secondary text-sm font-mono">Preview</span>
       </div>
 
       <div className="p-6">

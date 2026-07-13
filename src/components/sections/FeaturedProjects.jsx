@@ -1,21 +1,31 @@
-"use client";
-
-import { motion } from "framer-motion";
 import Link from "next/link";
+import connectDB from "@/lib/db";
+import Project from "@/models/project";
 import ProjectCard from "./ProjectCard";
-import { projects } from "@/lib/projectsData";
 
-export default function FeaturedProjects() {
+export default async function FeaturedProjects() {
+  await connectDB();
+  const projects = await Project.find({ featured: true })
+    .sort({ createdAt: -1 })
+    .limit(6)
+    .lean();
+
+  const formatted = projects.map((project) => ({
+    _id: project._id.toString(),
+    title: project.title,
+    slug: project.slug,
+    category: project.category,
+    description: project.description,
+    tags: project.tags,
+    coverImage: project.coverImage,
+  }));
+
+  if (formatted.length === 0) return null;
+
   return (
     <section className="py-24 md:py-32 px-6">
       <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="flex items-end justify-between mb-12 flex-wrap gap-4"
-        >
+        <div className="flex items-end justify-between mb-12 flex-wrap gap-4">
           <div>
             <p className="text-accent text-sm font-mono tracking-[0.2em] uppercase mb-4">
               Featured Work
@@ -30,10 +40,10 @@ export default function FeaturedProjects() {
           >
             View All Projects →
           </Link>
-        </motion.div>
+        </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.map((project, i) => (
+          {formatted.map((project, i) => (
             <ProjectCard key={project.slug} project={project} index={i} />
           ))}
         </div>

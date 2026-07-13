@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import connectDB from "@/lib/db";
 import BlogPost from "@/models/blogPost";
 import BlogDetailContent from "@/components/sections/BlogDetailContent";
+import { getSiteSettings } from "@/lib/getSiteSettings";
 
 export async function generateStaticParams() {
   await connectDB();
@@ -16,14 +17,17 @@ export async function generateMetadata({ params }) {
 
   if (!post) return {};
 
+  const settings = await getSiteSettings();
+
   return {
-    title: `${post.title} | Md Sakib Hossen`,
+    title: `${post.title} | ${settings.siteName}`,
     description: post.excerpt,
     openGraph: {
       title: post.title,
       description: post.excerpt,
       type: "article",
       publishedTime: post.createdAt,
+      images: [post.coverImage || settings.ogImage].filter(Boolean),
     },
   };
 }

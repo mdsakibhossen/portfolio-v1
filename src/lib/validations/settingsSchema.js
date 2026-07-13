@@ -13,6 +13,7 @@ export const siteSettingsSchema = z.object({
     seoDefaultTitle: z.string(),
     seoDefaultDescription: z.string(),
     ogImage: z.string().url("Enter a valid image URL").or(z.literal("")),
+    logo: z.string().url("Enter a valid image URL").or(z.literal("")),
 });
 
 export const passwordChangeSchema = z

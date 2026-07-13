@@ -8,6 +8,8 @@ import {
   siteSettingsSchema,
   passwordChangeSchema,
 } from "@/lib/validations/settingsSchema";
+import { Controller } from "react-hook-form";
+import ImageUploadField from "./ImageUploadField";
 
 function Field({ label, name, register, error, textarea = false }) {
   const Component = textarea ? "textarea" : "input";
@@ -47,6 +49,7 @@ function SiteInfoSection() {
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors },
   } = useForm({ resolver: zodResolver(siteSettingsSchema) });
 
@@ -97,6 +100,19 @@ function SiteInfoSection() {
           error={errors.tagline}
         />
       </div>
+
+      <Controller
+        name="logo"
+        control={control}
+        render={({ field }) => (
+          <ImageUploadField
+            label="Logo (optional)"
+            value={field.value}
+            onChange={field.onChange}
+            error={errors.logo}
+          />
+        )}
+      />
 
       <div className="grid sm:grid-cols-2 gap-x-4">
         <Field

@@ -16,6 +16,7 @@ const siteSettingsSchema = new mongoose.Schema(
         seoDefaultTitle: { type: String, default: "" },
         seoDefaultDescription: { type: String, default: "" },
         ogImage: { type: String, default: "" },
+        logo: { type: String, default: "" },
     },
     { timestamps: true }
 );

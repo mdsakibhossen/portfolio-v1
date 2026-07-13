@@ -15,7 +15,7 @@ const fadeUp = {
 export default function BlogDetailContent({ post }) {
   return (
     <section className="pt-40 pb-24 md:pb-32 px-6 min-h-screen">
-      <article className="max-w-7xl mx-auto">
+      <article className="max-w-4xl mx-auto">
         <motion.div
           initial="hidden"
           animate="show"

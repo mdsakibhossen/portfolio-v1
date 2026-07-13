@@ -24,6 +24,7 @@ export async function GET() {
             seoDefaultTitle: settings.seoDefaultTitle,
             seoDefaultDescription: settings.seoDefaultDescription,
             ogImage: settings.ogImage,
+            logo: settings.logo,
         },
     });
 }

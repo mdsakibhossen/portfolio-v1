@@ -50,17 +50,21 @@ export default function ProjectDetailContent({ project }) {
           {project.title}
         </motion.h1>
 
-        <motion.div
-          initial="hidden"
-          animate="show"
-          custom={0.3}
-          variants={fadeUp}
-          className="h-80 md:h-105 rounded-2xl bg-surface-alt border border-border mb-10 flex items-center justify-center"
-        >
-          <span className="text-text-secondary text-sm font-mono">
-            Project Preview
-          </span>
-        </motion.div>
+        {project.coverImage && (
+          <motion.div
+            initial="hidden"
+            animate="show"
+            custom={0.3}
+            variants={fadeUp}
+            className="h-80 md:h-105 rounded-2xl overflow-hidden border border-border mb-10"
+          >
+            <img
+              src={project.coverImage}
+              alt={project.title}
+              className="w-full h-full object-cover"
+            />
+          </motion.div>
+        )}
 
         <motion.div
           initial="hidden"

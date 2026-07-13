@@ -1,15 +1,15 @@
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
-import React from "react";
+import { getSiteSettings } from "@/lib/getSiteSettings";
 
-const PublicLayout = ({ children }) => {
+export default async function PublicLayout({ children }) {
+  const settings = await getSiteSettings();
+
   return (
     <>
-      <Navbar />
+      <Navbar siteName={settings.siteName} logo={settings.logo} />
       {children}
       <Footer />
     </>
   );
-};
-
-export default PublicLayout;
+}

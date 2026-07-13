@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { randomUUID } from "crypto";
 import connectDB from "@/lib/db";
 import AdminSession from "@/models/adminSession";
+import Admin from "@/models/admin";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
     session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
@@ -16,19 +17,19 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             async authorize(credentials, req) {
                 const { email, password } = credentials;
 
-                if (email !== process.env.ADMIN_EMAIL) return null;
+                await connectDB();
+                const admin = await Admin.findOne({ email });
+                if (!admin) return null;
 
-                const storedHash = Buffer.from(process.env.ADMIN_PASSWORD_HASH_B64, "base64").toString("utf-8");
-                const valid = await bcrypt.compare(password, storedHash);
+                const valid = await bcrypt.compare(password, admin.passwordHash);
                 if (!valid) return null;
 
-                await connectDB();
                 const sessionId = randomUUID();
                 const userAgent = req?.headers?.get?.("user-agent") || "Unknown device";
 
                 await AdminSession.create({ sessionId, email, userAgent });
 
-                return { id: sessionId, email, name: "Md Sakib Hossen", sessionId };
+                return { id: sessionId, email, name: admin.name, sessionId };
             },
         }),
     ],
